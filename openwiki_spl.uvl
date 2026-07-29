@@ -29,6 +29,8 @@ constraints
 	theme => settings
 	skin_egc => theme
 	skin_isia => theme
+	courses => auth
+	courses => media
 	media => auth
 	admin => auth
 	signup => auth
