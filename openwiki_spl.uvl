@@ -1,0 +1,37 @@
+features
+	openwiki_spl
+		mandatory
+			courses {org 'splent-io', package 'splent_feature_courses'}
+			theme {org 'splent-io', package 'splent_feature_theme'}
+			settings {org 'splent-io', package 'splent_feature_settings'}
+			auth {org 'splent-io', package 'splent_feature_auth'}
+			media {org 'splent-io', package 'splent_feature_media'}
+			session
+				alternative
+					session_filesystem {org 'splent-io', package 'splent_feature_session_filesystem'}
+					session_redis {org 'splent-io', package 'splent_feature_session_redis'}
+			skin
+				alternative
+					skin_egc {org 'splent-io', package 'splent_feature_skin_egc'}
+					skin_isia {org 'splent-io', package 'splent_feature_skin_isia'}
+		optional
+			admin {org 'splent-io', package 'splent_feature_admin'}
+			archive {org 'splent-io', package 'splent_feature_archive'}
+			oidc {org 'splent-io', package 'splent_feature_oidc'}
+			elasticsearch {org 'splent-io', package 'splent_feature_elasticsearch'}
+			mail {org 'splent-io', package 'splent_feature_mail'}
+			contact {org 'splent-io', package 'splent_feature_contact'}
+			signup {org 'splent-io', package 'splent_feature_signup'}
+			redis {org 'splent-io', package 'splent_feature_redis'}
+			nginx {org 'splent-io', package 'splent_feature_nginx'}
+
+constraints
+	theme => settings
+	skin_egc => theme
+	skin_isia => theme
+	media => auth
+	admin => auth
+	signup => auth
+	oidc => auth
+	contact => mail
+	session_redis => redis
