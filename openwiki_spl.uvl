@@ -17,8 +17,8 @@ features
 		optional
 			admin {org 'splent-io', package 'splent_feature_admin'}
 			archive {org 'splent-io', package 'splent_feature_archive'}
-			oidc {org 'splent-io', package 'splent_feature_oidc'}
 			elasticsearch {org 'splent-io', package 'splent_feature_elasticsearch'}
+			search {org 'splent-io', package 'splent_feature_search'}
 			mail {org 'splent-io', package 'splent_feature_mail'}
 			contact {org 'splent-io', package 'splent_feature_contact'}
 			signup {org 'splent-io', package 'splent_feature_signup'}
@@ -34,6 +34,6 @@ constraints
 	media => auth
 	admin => auth
 	signup => auth
-	oidc => auth
 	contact => mail
 	session_redis => redis
+	search => elasticsearch
