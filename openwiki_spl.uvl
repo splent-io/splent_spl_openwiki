@@ -12,8 +12,8 @@ features
 					session_redis {org 'splent-io', package 'splent_feature_session_redis'}
 			skin
 				alternative
-					skin_egc {org 'splent-io', package 'splent_feature_skin_egc'}
-					skin_isia {org 'splent-io', package 'splent_feature_skin_isia'}
+					skin_terminal {org 'splent-io', package 'splent_feature_skin_terminal'}
+					skin_lab {org 'splent-io', package 'splent_feature_skin_lab'}
 		optional
 			admin {org 'splent-io', package 'splent_feature_admin'}
 			archive {org 'splent-io', package 'splent_feature_archive'}
@@ -27,8 +27,8 @@ features
 
 constraints
 	theme => settings
-	skin_egc => theme
-	skin_isia => theme
+	skin_terminal => theme
+	skin_lab => theme
 	courses => auth
 	courses => media
 	media => auth
