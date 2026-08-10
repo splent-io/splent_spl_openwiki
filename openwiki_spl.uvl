@@ -5,6 +5,7 @@ features
 			theme {org 'splent-io', package 'splent_feature_theme'}
 			settings {org 'splent-io', package 'splent_feature_settings'}
 			auth {org 'splent-io', package 'splent_feature_auth'}
+			admin {org 'splent-io', package 'splent_feature_admin'}
 			media {org 'splent-io', package 'splent_feature_media'}
 			session
 				alternative
@@ -15,7 +16,6 @@ features
 					skin_terminal {org 'splent-io', package 'splent_feature_skin_terminal'}
 					skin_lab {org 'splent-io', package 'splent_feature_skin_lab'}
 		optional
-			admin {org 'splent-io', package 'splent_feature_admin'}
 			archive {org 'splent-io', package 'splent_feature_archive'}
 			elasticsearch {org 'splent-io', package 'splent_feature_elasticsearch'}
 			search {org 'splent-io', package 'splent_feature_search'}
