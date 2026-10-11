@@ -4,7 +4,7 @@ description = "Course wikis for university subjects: a product holds courses, ea
 
 [spl.uvl]
 mirror = "uvlhub.io"
-doi = "10.5281/zenodo.21708566"
+doi = "10.5281/zenodo.23300413"
 concept_doi = ""
-version = "2"
+version = "3"
 file = "openwiki_spl.uvl"

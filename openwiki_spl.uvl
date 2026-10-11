@@ -24,6 +24,7 @@ features
 			signup {org 'splent-io', package 'splent_feature_signup'}
 			redis {org 'splent-io', package 'splent_feature_redis'}
 			nginx {org 'splent-io', package 'splent_feature_nginx'}
+			autodeploy {org 'splent-io', package 'splent_feature_autodeploy'}
 
 constraints
 	theme => settings
@@ -37,3 +38,4 @@ constraints
 	contact => mail
 	session_redis => redis
 	search => elasticsearch
+	autodeploy => admin
