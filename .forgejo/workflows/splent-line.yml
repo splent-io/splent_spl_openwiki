@@ -1,0 +1,155 @@
+# splent-generated sha256 5d191c4badb56af6371ca7731dc6c19e3ebda70aa04ca94eabd44a87aba87120
+# Written by splent spl:ci, which writes it again while nobody edits it.
+#
+# - A change in the model runs the tests of a sample of the line.
+# - Every week the newest versions of the features are tested together. The
+#   ones that pass go in a pull request with the next release.
+# - Merging that pull request tags the release, and the products that follow
+#   the line get theirs from their own workflow.
+name: SPLENT line
+
+on:
+  push:
+    branches: [main]
+    paths: ["**.uvl", splent.line.toml]
+  pull_request:
+    paths: ["**.uvl"]
+  schedule:
+    # Before the products look for a new release, Mondays at 06:00.
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+
+env:
+  WORKING_DIR: ${{ github.workspace }}
+  SPLENT_FORGE_HOST: git.splent.io
+  SPLENT_FORGE_TOKEN: ""
+  GITHUB_TOKEN: ""
+  # The runner has no SSH key, so clones go straight to HTTPS.
+  SPLENT_CLONE_TRANSPORT: https
+
+jobs:
+  # The products are put together in containers, so this one needs a runner
+  # that gives its jobs Docker.
+  line:
+    runs-on: lab
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: splent_spl_openwiki
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      # uv applies the overrides the CLI declares, which pip has no way to.
+      - name: Install the SPLENT CLI
+        run: |
+          pip install --quiet uv
+          overrides="$(mktemp)"
+          printf '%s\n' 'python-sat>=1.8.dev19' > "$overrides"
+          uv pip install --system --quiet --upgrade --overrides "$overrides" "splent_cli[uvl]" splent_framework
+
+      - name: Test the model
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        env:
+          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # The merge of a release only changes splent.line.toml, tested already.
+          if git -C splent_spl_openwiki diff --quiet "$BEFORE" HEAD -- '*.uvl'; then
+            echo "The model is the same."
+            exit 0
+          fi
+          splent spl:test openwiki_spl --jobs 2
+
+      - name: Put the next release together
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          set -o pipefail
+          splent spl:release openwiki_spl --jobs 2 2>&1 | tee release.log
+
+      - name: Open a pull request
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        working-directory: splent_spl_openwiki
+        env:
+          FORGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE: ${{ github.ref_name }}
+          API: https://git.splent.io/api/v1/repos
+        run: |
+          if [ -z "$(git status --porcelain -- splent.line.toml)" ]; then
+            echo "There is no new release."
+            exit 0
+          fi
+          export VERSION="$(sed -n 's/^version = "\(.*\)"$/\1/p' splent.line.toml | head -1)"
+          git config user.name "splent-ci"
+          git config user.email "ci@git.splent.io"
+          git checkout -B splent/next-release
+          git add splent.line.toml
+          git commit -m "Release $VERSION"
+          git push --force origin splent/next-release
+          python3 - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          pulls = f"{os.environ['API']}/{os.environ['GITHUB_REPOSITORY']}/pulls"
+
+          def call(method, url, data=None):
+              request = urllib.request.Request(
+                  url,
+                  method=method,
+                  data=json.dumps(data).encode() if data else None,
+                  headers={
+                      "Authorization": f"token {os.environ['FORGE_TOKEN']}",
+                      "Content-Type": "application/json",
+                  },
+              )
+              with urllib.request.urlopen(request) as answer:
+                  return json.load(answer)
+
+          log = open("../release.log", encoding="utf-8", errors="replace").read()
+          said = {
+              "title": f"Release {os.environ['VERSION']}",
+              "body": "Every configuration below passes. Merging this tags the "
+              f"release.\n\n```\n{log[-60000:]}\n```\n",
+          }
+          head = "splent/next-release"
+          for pull in call("GET", f"{pulls}?state=open&limit=50"):
+              if pull["head"]["ref"] == head:
+                  call("PATCH", f"{pulls}/{pull['number']}", said)
+                  break
+          else:
+              call("POST", pulls, {**said, "head": head, "base": os.environ["BASE"]})
+          PY
+
+  tag:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Tag the release
+        run: |
+          [ -f splent.line.toml ] || exit 0
+          tag="v$(sed -n 's/^version = "\(.*\)"$/\1/p' splent.line.toml | head -1)"
+          if ! git rev-parse --quiet --verify "refs/tags/$tag" > /dev/null; then
+            git tag "$tag"
+            git push origin "$tag"
+          elif ! git diff --quiet "$tag" HEAD -- splent.line.toml; then
+            echo "$tag is published already and splent.line.toml is not the same."
+            echo "splent spl:release openwiki_spl gives the next number."
+            exit 1
+          fi
+
+  # An issue stays open on the repository while this fails.
+  alert:
+    needs: [line, tag]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: https://git.splent.io/splent-io/splent_ci_alert@v1
+        with:
+          needs: ${{ toJSON(needs) }}
+
