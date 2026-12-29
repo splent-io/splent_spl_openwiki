@@ -1,6 +1,7 @@
 [spl]
 name = "openwiki_spl"
 description = "Course wikis for university subjects: a product holds courses, each divided into categories, each holding pages, released on a date and withheld until then, files included"
+owner = "drorganvidez"
 
 [spl.uvl]
 mirror = "uvlhub.io"

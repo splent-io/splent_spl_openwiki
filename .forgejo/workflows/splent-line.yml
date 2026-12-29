@@ -1,4 +1,4 @@
-# splent-generated sha256 5d191c4badb56af6371ca7731dc6c19e3ebda70aa04ca94eabd44a87aba87120
+# splent-generated sha256 ba8b7ef6f928950809912e95f844d3b2e52382bfa76af43565f68cc99fd8f0c8
 # Written by splent spl:ci, which writes it again while nobody edits it.
 #
 # - A change in the model runs the tests of a sample of the line.
@@ -90,6 +90,7 @@ jobs:
           python3 - <<'PY'
           import json
           import os
+          import tomllib
           import urllib.request
 
           pulls = f"{os.environ['API']}/{os.environ['GITHUB_REPOSITORY']}/pulls"
@@ -113,6 +114,10 @@ jobs:
               "body": "Every configuration below passes. Merging this tags the "
               f"release.\n\n```\n{log[-60000:]}\n```\n",
           }
+          with open("metadata.toml", "rb") as metadata:
+              owner = tomllib.load(metadata)["spl"].get("owner")
+          if owner:
+              said["assignees"] = [owner]
           head = "splent/next-release"
           for pull in call("GET", f"{pulls}?state=open&limit=50"):
               if pull["head"]["ref"] == head:
