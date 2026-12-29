@@ -1,0 +1,109 @@
+# Written by splent spl:release. The same in every product of the line.
+
+[line]
+name = "openwiki_spl"
+version = "1.0.0"
+date = "2026-12-29"
+repository = "splent-io/splent_spl_openwiki"
+
+[model]
+mirror = "uvlhub.io"
+doi = "10.5281/zenodo.23300413"
+version = "3"
+file = "openwiki_spl.uvl"
+
+[runtime]
+gunicorn = ">=23,<24"
+splent_framework = "1.46.0"
+splent_cli = "1.83.0"
+
+[features.contact]
+package = "splent_io/splent_feature_contact"
+version = "v0.5.2"
+needs = [
+    "mail",
+]
+
+[features.session_filesystem]
+package = "splent_io/splent_feature_session_filesystem"
+version = "v1.3.1"
+
+[features.mail]
+package = "splent_io/splent_feature_mail"
+version = "v1.10.1"
+
+[features.nginx]
+package = "splent_io/splent_feature_nginx"
+version = "v1.7.1"
+
+[features.redis]
+package = "splent_io/splent_feature_redis"
+version = "v1.7.1"
+
+[features.session_redis]
+package = "splent_io/splent_feature_session_redis"
+version = "v1.3.1"
+needs = [
+    "redis",
+]
+
+[features.signup]
+package = "splent_io/splent_feature_signup"
+version = "v0.7.0"
+
+[features.elasticsearch]
+package = "splent_io/splent_feature_elasticsearch"
+version = "v0.3.2"
+
+[features.archive]
+package = "splent_io/splent_feature_archive"
+version = "v0.4.0"
+
+[features.skin_lab]
+package = "splent_io/splent_feature_skin_lab"
+version = "v0.4.0"
+
+[features.skin_terminal]
+package = "splent_io/splent_feature_skin_terminal"
+version = "v0.3.0"
+
+[features.search]
+package = "splent_io/splent_feature_search"
+version = "v0.5.3"
+needs = [
+    "elasticsearch",
+]
+
+[features.media]
+package = "splent_io/splent_feature_media"
+version = "v0.16.0"
+always = true
+
+[features.autodeploy]
+package = "splent_io/splent_feature_autodeploy"
+version = "v0.6.0"
+
+[features.courses]
+package = "splent_io/splent_feature_courses"
+version = "v0.14.0"
+always = true
+
+[features.settings]
+package = "splent_io/splent_feature_settings"
+version = "v0.9.0"
+always = true
+
+[features.theme]
+package = "splent_io/splent_feature_theme"
+version = "v0.18.0"
+always = true
+
+[features.auth]
+package = "splent_io/splent_feature_auth"
+version = "v1.30.0"
+always = true
+
+[features.admin]
+package = "splent_io/splent_feature_admin"
+version = "v1.11.0"
+always = true
