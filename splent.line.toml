@@ -2,7 +2,7 @@
 
 [line]
 name = "openwiki_spl"
-version = "1.2.0"
+version = "1.2.1"
 date = "2026-12-30"
 repository = "splent-io/splent_spl_openwiki"
 
@@ -15,7 +15,7 @@ file = "openwiki_spl.uvl"
 [runtime]
 gunicorn = ">=23,<24"
 splent_framework = "1.47.0"
-splent_cli = "1.96.1"
+splent_cli = "1.96.2"
 
 [features.contact]
 package = "splent_io/splent_feature_contact"
