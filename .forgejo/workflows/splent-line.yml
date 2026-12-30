@@ -1,11 +1,13 @@
-# splent-generated sha256 ba8b7ef6f928950809912e95f844d3b2e52382bfa76af43565f68cc99fd8f0c8
+# splent-generated sha256 69e69fab5d340a69229e60a82da3dc8357a9fb0cc612a5d853cf2822c2c90fd2
 # Written by splent spl:ci, which writes it again while nobody edits it.
 #
 # - A change in the model runs the tests of a sample of the line.
-# - Every week the newest versions of the features are tested together. The
-#   ones that pass go in a pull request with the next release.
-# - Merging that pull request tags the release, and the products that follow
-#   the line get theirs from their own workflow.
+# - Every hour it looks for newer versions of the features, the framework and
+#   the CLI. New ones are tested together and the ones that pass are published
+#   in the next release, with its tag. The others are in an issue.
+# - A major, or any release while the branch is protected, waits in a pull
+#   request. Merging it tags the release.
+# - The products that follow the line get it from their own workflow.
 name: SPLENT line
 
 on:
@@ -15,9 +17,14 @@ on:
   pull_request:
     paths: ["**.uvl"]
   schedule:
-    # Before the products look for a new release, Mondays at 06:00.
-    - cron: "0 2 * * 1"
+    - cron: "37 * * * *"
+  # By hand it tests again what did not pass.
   workflow_dispatch:
+
+# One at a time. A run that waited finds what the one before it published.
+concurrency:
+  group: line-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
 
 env:
   WORKING_DIR: ${{ github.workspace }}
@@ -64,9 +71,14 @@ jobs:
 
       - name: Put the next release together
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          SPLENT_CI_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RETRY: ${{ github.event_name == 'workflow_dispatch' && '--retry' || '' }}
         run: |
           set -o pipefail
-          splent spl:release openwiki_spl --jobs 2 2>&1 | tee release.log
+          git config --global user.name "splent-ci"
+          git config --global user.email "ci@git.splent.io"
+          splent spl:release openwiki_spl --jobs 2 --publish $RETRY 2>&1 | tee release.log
 
       - name: Open a pull request
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
@@ -77,12 +89,10 @@ jobs:
           API: https://git.splent.io/api/v1/repos
         run: |
           if [ -z "$(git status --porcelain -- splent.line.toml)" ]; then
-            echo "There is no new release."
+            echo "Nothing waits for a person."
             exit 0
           fi
           export VERSION="$(sed -n 's/^version = "\(.*\)"$/\1/p' splent.line.toml | head -1)"
-          git config user.name "splent-ci"
-          git config user.email "ci@git.splent.io"
           git checkout -B splent/next-release
           git add splent.line.toml
           git commit -m "Release $VERSION"
